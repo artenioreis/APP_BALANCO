@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Coleta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        select:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Sistema de Coleta de Produtos</h1>
+            <p>Gerenciamento de inventário com importação de dados</p>
+        </div>
+
+        <div class="content">
+            <!-- SEÇÃO 1: Buscar Dados -->
+            <div class="section">
+                <h2>1️⃣ Buscar Dados do SQL Server</h2>
+                <div id="msg-buscar" class="message"></div>
+
+                <div class="form-group">
+                    <label for="estabelecimento">Selecione o Estabelecimento:</label>
+                    <select id="estabelecimento">
+                        <option value="">-- Carregando --</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="buscarColeta()">🔍 Buscar Produtos</button>
+                </div>
+
+                <div class="loading" id="loading-buscar">
+                    <div class="spinner"></div>
+                    <p>Buscando dados...</p>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 2: Upload Contagem -->
+            <div class="section">
+                <h2>2️⃣ Upload do Arquivo CONTAGEM.TXT</h2>
+                <div id="msg-upload" class="message"></div>
+
+                <div class="form-group">
+                    <label for="arquivo-contagem">Selecione o arquivo CONTAGEM.TXT:</label>
+                    <input type="file" id="arquivo-contagem" accept=".txt" />
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="uploadContagem()">📤 Enviar Contagem</button>
+                </div>
+
+                <div class="loading" id="loading-upload">
+                    <div class="spinner"></div>
+                    <p>Processando arquivo...</p>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 3: Visualizar e Gerar -->
+            <div class="section">
+                <h2>3️⃣ Dados Atuais e Geração de Arquivo</h2>
+                <div id="msg-gerar" class="message"></div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>Total de Produtos</h3>
+                        <div class="value" id="total-produtos">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Quantidade Total</h3>
+                        <div class="value" id="total-quantidade">0</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="carregarDados()">🔄 Atualizar Dados</button>
+                    <button class="btn-success" onclick="gerarColeta()">💾 Gerar COLETA.txt</button>
+                </div>
+
+                <div class="loading" id="loading-dados">
+                    <div class="spinner"></div>
+                    <p>Carregando dados...</p>
+                </div>
+
+                <div class="table-container">
+                    <table id="tabela-dados" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Lote</th>
+                                <th>Descrição</th>
+                                <th>Fabricante</th>
+                                <th>EAN</th>
+                                <th>Qtd</th>
+                                <th>Preço</th>
+                                <th>Fabricação</th>
+                                <th>Vencimento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-dados"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Carregar estabelecimentos ao iniciar
+        document.addEventListener('DOMContentLoaded', carregarEstabelecimentos);
+
+        async function carregarEstabelecimentos() {
+            try {
+                const response = await fetch('/api/estabelecimentos');
+                const data = await response.json();
+
+                const select = document.getElementById('estabelecimento');
+                select.innerHTML = '<option value="">-- Selecione --</option>';
+
+                data.estabelecimentos.forEach(est => {
+                    const option = document.createElement('option');
+                    option.value = est;
+                    option.textContent = `Estabelecimento ${est}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                mostrarMensagem('msg-buscar', `Erro ao carregar estabelecimentos: ${error}`, 'error');
+            }
+        }
+
+        async function buscarColeta() {
+            const codEstabe = document.getElementById('estabelecimento').value;
+
+            if (!codEstabe) {
+                mostrarMensagem('msg-buscar', 'Selecione um estabelecimento', 'error');
+                return;
+            }
+
+            mostrarLoading('loading-buscar', true);
+
+            try {
+                const response = await fetch('/api/buscar-coleta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cod_estabe: codEstabe })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    mostrarMensagem('msg-buscar', data.mensagem, 'success');
+                    carregarDados();
+                } else {
+                    mostrarMensagem('msg-buscar', data.erro, 'error');
+                }
+            } catch (error) {
+                mostrarMensagem('msg-buscar', `Erro: ${error}`, 'error');
+            } finally {
+                mostrarLoading('loading-buscar', false);
+            }
+        }
+
+        async function uploadContagem() {
+            const file = document.getElementById('arquivo-contagem').files[0];
+
+            if (!file) {
+                mostrarMensagem('msg-upload', 'Selecione um arquivo', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            mostrarLoading('loading-upload', true);
+
+            try {
+                const response = await fetch('/api/upload-contagem', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    mostrarMensagem('msg-upload', 
+                        `✅ ${data.atualizados} registros atualizados${data.erros.length > 0 ? ` (${data.total_erros} erros)` : ''}`, 
+                        'success');
+                    carregarDados();
+                } else {
+                    mostrarMensagem('msg-upload', data.erro, 'error');
+                }
+            } catch (error) {
+                mostrarMensagem('msg-upload', `Erro: ${error}`, 'error');
+            } finally {
+                mostrarLoading('loading-upload', false);
+            }
+        }
+
+        async function carregarDados() {
+            mostrarLoading('loading-dados', true);
+
+            try {
+                const response = await fetch('/api/dados-coleta');
+                const data = await response.json();
+
+                const tbody = document.getElementById('tbody-dados');
+                tbody.innerHTML = '';
+
+                let totalQtd = 0;
+
+                data.dados.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${row.cod_produt}</td>
+                        <td>${row.cod_lote}</td>
+                        <td>${row.descricao}</td>
+                        <td>${row.fantasia || '-'}</td>
+                        <td>${row.cod_ean}</td>
+                        <td>${row.qtd_saldo}</td>
+                        <td>R$ ${(row.prc_venda || 0).toFixed(2)}</td>
+                        <td>${row.dat_fabric}</td>
+                        <td>${row.dat_vencim}</td>
+                    `;
+                    tbody.appendChild(tr);
+                    totalQtd += row.qtd_saldo;
+                });
+
+                document.getElementById('total-produtos').textContent = data.total;
+                document.getElementById('total-quantidade').textContent = totalQtd;
+
+                if (data.total > 0) {
+                    document.getElementById('tabela-dados').style.display = 'table';
+                }
+            } catch (error) {
+                mostrarMensagem('msg-gerar', `Erro ao carregar dados: ${error}`, 'error');
+            } finally {
+                mostrarLoading('loading-dados', false);
+            }
+        }
+
+        async function gerarColeta() {
+            try {
+                const response = await fetch('/api/gerar-coleta');
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'COLETA.txt';
+                    a.click();
+
+                    mostrarMensagem('msg-gerar', '✅ Arquivo COLETA.txt gerado com sucesso!', 'success');
+                } else {
+                    mostrarMensagem('msg-gerar', 'Erro ao gerar arquivo', 'error');
+                }
+            } catch (error) {
+                mostrarMensagem('msg-gerar', `Erro: ${error}`, 'error');
+            }
+        }
+
+        function mostrarMensagem(elementId, texto, tipo) {
+            const el = document.getElementById(elementId);
+            el.textContent = texto;
+            el.className = `message ${tipo}`;
+        }
+
+        function mostrarLoading(elementId, mostrar) {
+            document.getElementById(elementId).style.display = mostrar ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
